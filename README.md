@@ -23,8 +23,6 @@ Add one entry to `apps.json` and deploy:
   "id": "newapp",
   "name": "NB New App",
   "tagline": "One short line for the tile",
-  "about": "One or two sentences on what it solves.",
-  "for": "Who uses it",
   "url": "https://newapp.vercel.app",
   "icon": "app"
 }

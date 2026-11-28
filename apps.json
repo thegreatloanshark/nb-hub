@@ -4,8 +4,6 @@
       "id": "live",
       "name": "NB Live",
       "tagline": "Host and join live partner sessions",
-      "about": "Private live sessions where attendees watch the host and never see each other's names, numbers or emails. Attendance and feedback land in a Google Sheet.",
-      "for": "Hosts, co-hosts and partner attendees",
       "url": "https://nbloans-live.vercel.app",
       "icon": "live"
     },
@@ -13,8 +11,6 @@
       "id": "catalog",
       "name": "NB Catalog",
       "tagline": "Lender codes, payouts and PDF catalogs",
-      "about": "Every lender's codes, payouts and filing conditions in one searchable, mobile-friendly place, instead of a 50-page document.",
-      "for": "Loan partners, sales and vertical heads",
       "url": "https://nbloans-catalog.vercel.app",
       "icon": "catalog"
     },
@@ -22,8 +18,6 @@
       "id": "referrals",
       "name": "NB Referrals",
       "tagline": "Refer a Loan Partner, earn ₹5,000",
-      "about": "A personal link and QR for each vertical head, with every referral credited automatically and a private dashboard of their own leads.",
-      "for": "Vertical heads and loan partners",
       "url": "https://nbloans-referrals.vercel.app",
       "icon": "referrals"
     }
