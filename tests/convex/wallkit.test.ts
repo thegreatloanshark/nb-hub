@@ -1,12 +1,12 @@
-import { convexTest } from "convex-test";
+
 import { describe, expect, it } from "vitest";
 import { api } from "../../convex/_generated/api";
-import schema from "../../convex/schema";
 
-const modules = import.meta.glob("../../convex/**/*.*s");
+
+import { newTest } from "./helpers";
 
 async function setup() {
-  const t = convexTest(schema, modules);
+  const t = newTest();
   const ids = await t.run(async (ctx) => {
     const base = { active: true, apps: [] as never[], isApprover: false };
     const author = await ctx.db.insert("people", { ...base, name: "Asha", email: "asha@nobroker.in", role: "banking_alliance" });
@@ -101,7 +101,7 @@ describe("Bank Wall Kit", () => {
 
 describe("people", () => {
   it("lets the listed admin claim the hub once", async () => {
-    const t = convexTest(schema, modules);
+    const t = newTest();
     process.env.HUB_ADMIN_EMAILS = "boss@nobroker.in";
     const boss = t.withIdentity({ email: "boss@nobroker.in" });
     expect((await boss.query(api.people.me, {})).canClaimAdmin).toBe(true);
