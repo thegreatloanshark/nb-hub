@@ -15,7 +15,7 @@ Stack: Next.js 15, Clerk (sign-in), Convex (data).
 | NB 360 (with VH360) | `/nb360` | Built |
 | NB CreateVE | `/createve` | Built |
 | NB Socials (part of CreateVE, own tile) | `/socials` | Built |
-| NB Referrals | `/referrals` | Being rebuilt |
+| NB Referrals (+ public form `/r/<id>`, `/refer`) | `/referrals` | Built |
 | NB Catalog | `/catalog` | Being rebuilt |
 | NB Live | `/live` | Being rebuilt |
 
@@ -78,6 +78,30 @@ What changed in the hub:
 - **Notices** go to the hub bell. **Emails** go through the shared outbox and are sent by Gmail once it is set up
   (CreateVE's emails used to wait unsent).
 
+## NB Referrals
+
+Rebuilt from the separate Referrals app (Supabase replaced by Convex tables in `convex/referrals/`).
+
+- **Directory** (`/referrals/directory`, hub admins): VH, Team and Super Admin (with states) by DSA code and
+  sign-in email. Adding someone gives them NB Referrals in the hub and a permanent link `/r/<14-char id>`. Paste
+  the roster to import it; put the old app's QR id (`qr_slug`) in the last column to keep printed QRs on the same
+  person. The roster file from the old repo holds personal data and is not in this repo.
+- **Public form**: `/r/<id>` records the click and opens `/refer`, the partner form (no sign-in). Duplicates by
+  mobile (Duplicate, not payable) or email (Maybe Duplicate) are labelled, as before.
+- **Workspace**: Overview (stage counts, link, QR), My / All referrals (filters, India map for Super Admins,
+  CSV, details), Creative Studio (the same 10 canvas flyers; each download gets its own QR `?f=<flyer>`),
+  Profile, and Partner Usage (hub admins and Super Admins marked as usage viewers).
+- **Stages**: Operations (people with payout super admin), hub admins, or the Google Sheet change a lead's
+  stage, first file and payout, with the old rules (payout needs Business Started, ₹30 lakh+, Paid on FastPay;
+  Existing Partner and Duplicate are never paid). Onboarded, first business, paid out and a VH's 100th lead
+  go straight to NB 360 milestones.
+- **Google Sheet**: `POST https://<deployment>.convex.site/referrals/sheet-sync` with header
+  `x-sync-secret: <SHEET_SYNC_SECRET>` and the old actions (`pull`, `ack`, `update`, `snapshot`,
+  `directory_sync`). Lead ids are now Convex ids, and `snapshot` pages with `cursor` instead of `offset`, so the
+  Apps Script needs its URL, id check and paging changed before it points here.
+- Not carried over: the old signed `?ref=` tokens and compact `/r/` links (only permanent link ids), Clerk
+  "last signed in" (Partner Usage uses the last portal open), and the PDF report (use Print / PDF).
+
 ## Set up
 
 1. **Convex**: create a project (e.g. `nb-hub`) and run `npx convex dev` locally. For Vercel, create a production
@@ -98,8 +122,9 @@ What changed in the hub:
    `ASANA_ACCESS_TOKEN`, `ASANA_PROJECT_GID`, `ASANA_WORKSPACE_GID`, `ASANA_SECTION_GID`, `ASANA_CLIENT_ID`,
    `ASANA_CLIENT_SECRET` (redirect URL `https://<deployment>.convex.site/asana/callback`), and
    `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN` for the Create Engine chat and studio. Each feature stays off until set.
-7. **Analytics** (optional): `NEXT_PUBLIC_GTM_ID`.
-8. **Vercel**: the project's framework preset must be **Next.js** (`vercel.json` sets it).
+7. **Referrals**: `SHEET_SYNC_SECRET` (32+ characters) for the Google Sheet. Then import the directory.
+8. **Analytics** (optional): `NEXT_PUBLIC_GTM_ID`.
+9. **Vercel**: the project's framework preset must be **Next.js** (`vercel.json` sets it).
 
 ## Other NB apps
 

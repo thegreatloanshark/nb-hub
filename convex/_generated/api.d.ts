@@ -54,6 +54,13 @@ import type * as milestones from "../milestones.js";
 import type * as nb360 from "../nb360.js";
 import type * as notifications from "../notifications.js";
 import type * as people from "../people.js";
+import type * as referrals_directory from "../referrals/directory.js";
+import type * as referrals_geo from "../referrals/geo.js";
+import type * as referrals_lib from "../referrals/lib.js";
+import type * as referrals_portal from "../referrals/portal.js";
+import type * as referrals_public from "../referrals/public.js";
+import type * as referrals_sheet from "../referrals/sheet.js";
+import type * as referrals_tables from "../referrals/tables.js";
 import type * as wallkit from "../wallkit.js";
 
 import type {
@@ -109,6 +116,13 @@ declare const fullApi: ApiFromModules<{
   nb360: typeof nb360;
   notifications: typeof notifications;
   people: typeof people;
+  "referrals/directory": typeof referrals_directory;
+  "referrals/geo": typeof referrals_geo;
+  "referrals/lib": typeof referrals_lib;
+  "referrals/portal": typeof referrals_portal;
+  "referrals/public": typeof referrals_public;
+  "referrals/sheet": typeof referrals_sheet;
+  "referrals/tables": typeof referrals_tables;
   wallkit: typeof wallkit;
 }>;
 

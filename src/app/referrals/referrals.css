@@ -1,0 +1,89 @@
+/* NB Referrals (hub module + public partner form). Map and timeline rules come from the old app. */
+.rf-public { max-width: 780px; margin: 0 auto; padding: 16px 20px 40px; }
+.rf-public-head img { height: 48px; width: auto; display: block; }
+.rf-public-title { margin: 18px 0 14px; }
+.rf-public-title h1 { margin: 4px 0; font-size: clamp(24px, 4vw, 38px); }
+.rf-kicker { color: var(--red); font-size: 12px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; }
+.rf-link-error { max-width: 640px; margin: clamp(64px, 12vh, 150px) auto; text-align: center; font-size: 18px; }
+.rf-form h2, .rf-success h2 { font-size: 18px; margin: 4px 0 10px; }
+.rf-form h2 + .rf-form-grid { margin-bottom: 18px; }
+.rf-form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 16px; }
+.rf-form-grid label, .rf-form label { display: grid; gap: 4px; font-size: 13px; font-weight: 700; position: relative; }
+.rf-form-grid input { width: 100%; }
+.rf-consent { display: flex !important; gap: 9px; align-items: flex-start; font-weight: 400 !important; margin: 14px 0; }
+.rf-consent input { margin-top: 4px; }
+button.rf-link-btn { background: none; border: 0; padding: 0 0 0 6px; color: var(--red); font: inherit; font-size: 12px; font-weight: 600; min-height: 0; }
+button.rf-link-btn:hover { background: none; text-decoration: underline; }
+.rf-consent button.rf-link-btn { font-size: inherit; padding: 0; }
+.rf-dsa-pop { display: block; width: min(280px, 100%); padding: 8px; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
+.rf-dsa-pop img { width: 100%; height: auto; display: block; border-radius: 6px; }
+.rf-modal { position: fixed; inset: 0; background: rgba(0, 0, 0, .45); display: flex; align-items: center; justify-content: center; z-index: 50; padding: 16px; }
+.rf-modal > .card { max-width: 640px; max-height: 85vh; overflow: auto; position: relative; }
+.rf-modal ol { padding-left: 20px; font-size: 14px; }
+button.rf-close { position: absolute; top: 8px; right: 8px; background: #fff; color: var(--ink); border-color: var(--line); padding: 2px 10px; }
+.rf-foot { margin-top: 24px; font-size: 12px; color: var(--muted); text-align: center; }
+@media (max-width: 560px) { .rf-form-grid { grid-template-columns: 1fr; } }
+
+/* Workspace */
+.rf-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 16px 0; }
+.rf-stat { border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; background: #fff; }
+.rf-stat b { display: block; font-size: 28px; }
+.rf-stat span { color: var(--muted); font-size: 13px; }
+.rf-link-box { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.rf-link-box input { flex: 1 1 260px; font-family: ui-monospace, Menlo, monospace; font-size: 13px; }
+.rf-qr { width: 180px; height: 180px; image-rendering: pixelated; border: 1px solid var(--line); border-radius: 8px; }
+.rf-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+.rf-studio { display: grid; grid-template-columns: minmax(280px, 1fr) minmax(280px, 1fr); gap: 20px; align-items: start; }
+.rf-studio canvas { width: min(100%, 380px); height: auto; box-shadow: 0 7px 26px rgba(0, 0, 0, .12); background: #fff; display: block; margin: 0 auto; }
+.rf-controls { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; }
+.rf-controls label { display: grid; gap: 4px; font-size: 13px; font-weight: 700; }
+.rf-locked { font-size: 13px; color: var(--muted); background: #fafafa; border: 1px dashed var(--line); border-radius: 8px; padding: 10px; }
+.rf-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+.rf-table-wrap { overflow-x: auto; }
+.rf-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.rf-table th, .rf-table td { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; white-space: nowrap; }
+.rf-table th { font-size: 12px; color: var(--muted); font-weight: 600; background: #fafafa; position: sticky; top: 0; }
+.rf-table tr.click { cursor: pointer; }
+.rf-table tr.click:hover td { background: #fff6f7; }
+.rf-table thead input, .rf-table thead select { width: 100%; min-width: 80px; font-size: 12px; padding: 4px 6px; min-height: 0; }
+.rf-filters { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 10px 0; }
+.rf-drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(460px, 100%); background: #fff; box-shadow: -10px 0 40px rgba(0, 0, 0, .15); z-index: 40; overflow: auto; padding: 20px; }
+.rf-drawer dl { display: grid; grid-template-columns: 150px 1fr; gap: 6px 10px; font-size: 13px; }
+.rf-drawer dt { color: var(--muted); }
+.rf-drawer dd { margin: 0; word-break: break-word; }
+.rf-stage { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; background: #f1f1f4; }
+.rf-stage.onboarded { background: #e8f1ff; color: #1d4fa3; }
+.rf-stage.business_started { background: #e7f7ec; color: #1a7a3a; }
+.rf-stage.already_in_system { background: #fff4e0; color: #8a5a00; }
+@media (max-width: 860px) { .rf-studio, .rf-split { grid-template-columns: 1fr; } }
+@media (max-width: 520px) { .rf-controls { grid-template-columns: 1fr; } }
+
+/* Pan India leads map (Super Admin, All Referrals) */
+.vh-geo{border:1px solid #eeeef1;border-radius:14px;padding:16px 18px;margin:16px 0 4px;background:#fff}
+.vh-geo-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.vh-geo-head h3{margin:0;font-size:16px}
+.vh-geo-crumb{margin:4px 0 0;font-size:12px;color:#78808b}
+.vh-geo-back{padding:7px 12px!important;font-size:12px!important;white-space:nowrap}
+.vh-geo-stage{position:relative;margin-top:8px}
+.vh-geo-svg{display:block;width:100%;height:auto;max-height:min(560px,70vh)}
+.vh-geo-svg path{stroke:#fff;stroke-width:.6;cursor:pointer;transition:fill .25s,opacity .25s}
+.vh-geo-svg path:hover{stroke:#191919;stroke-width:1}
+.vh-geo-svg path.dim{opacity:.25}
+.vh-geo-svg path.active{stroke:#a80000;stroke-width:.8}
+.vh-geo-count{pointer-events:none}
+.vh-geo-count circle{fill:#fff;stroke:#d80000;stroke-width:1.5}
+.vh-geo-count text{font:700 10px Arimo,Arial,sans-serif;fill:#191919;text-anchor:middle}
+.vh-geo-city{cursor:pointer}
+.vh-geo-city circle{fill:#d80000;fill-opacity:.85;stroke:#fff}
+.vh-geo-city text{font-family:Arimo,Arial,sans-serif;font-weight:700;fill:#fff;pointer-events:none}
+.vh-geo-city text:not(.name){text-anchor:middle}
+.vh-geo-city text.name{fill:#191919;font-weight:600;paint-order:stroke;stroke:#fff;stroke-width:.25em}
+.vh-geo-city.sel circle{fill:#191919}
+.vh-geo-city:focus{outline:none}
+.vh-geo-city:focus circle{stroke:#191919}
+.vh-geo-tip{position:absolute;z-index:5;pointer-events:none;background:#191919;color:#fff;font-size:12px;line-height:1.4;padding:7px 10px;border-radius:8px;max-width:160px}
+.vh-geo-note{margin:8px 0 0;font-size:12px;color:#626262}
+.vh-geo-credit{margin:2px 0 0;font-size:10px;color:#9a9aa2}
+.ut-wrap{position:relative;margin-top:10px}
+.ut-bar.hover{fill:#8f0000}
+.ut-tip{position:absolute;z-index:5;pointer-events:none;background:#191919;color:#fff;font-size:12px;padding:6px 9px;border-radius:7px;white-space:nowrap}
