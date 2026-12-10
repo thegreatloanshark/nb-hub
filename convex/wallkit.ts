@@ -14,6 +14,7 @@ import {
   wallOrder,
 } from "./lib/wallkit";
 import { union, vTeam } from "./schema";
+import { submitAutomatic } from "./createve/requests";
 
 // Bank Wall Kit. Everyone at NoBroker Loans sees live updates. People on the hub list post
 // updates; each waits for a leadership approver (Suraj, Adityaman) unless an approver posted it.
@@ -287,8 +288,8 @@ async function goLive(ctx: MutationCtx, id: Id<"wallUpdates">) {
     payload: { kind: u.kind, bank: u.bank, oldValue: u.oldValue, newValue: u.newValue },
   });
   if (u.wantsGraphic) {
-    // CreateVE picks these up (source "wallkit_banking") once its module is in the hub app.
-    await emitEvent(ctx, {
+    // A graphic request in CreateVE (source "wallkit_banking"); it waits for the Brand lead.
+    const eventId = await emitEvent(ctx, {
       sourceApp: "wallkit",
       type: "wallkit.graphic_wanted",
       summary: `Graphic for: ${u.bank ? `${u.bank}: ` : ""}${u.title}`,
@@ -298,6 +299,16 @@ async function goLive(ctx: MutationCtx, id: Id<"wallUpdates">) {
       link: "/wallkit",
       payload: { kind: u.kind, title: u.title, body: u.body, bank: u.bank },
     });
+    const requestId = await submitAutomatic(ctx, {
+      source: "wallkit_banking",
+      title: `${u.bank ? `${u.bank}: ` : ""}${u.title}`,
+      type: "poster",
+      brief: [u.title, u.oldValue || u.newValue ? `${u.oldValue ?? "?"} → ${u.newValue ?? "?"}` : "", u.body].filter(Boolean).join("\n"),
+      purpose: `Bank Wall ${WALL_KIND_LABEL[u.kind].toLowerCase()} (${TEAM_LABEL[u.team]})`,
+      audience: "all_vhs",
+      fromEventId: eventId,
+    });
+    await ctx.db.patch(id, { creativeRequestId: requestId });
   }
   await notify(ctx, [u.createdBy], {
     sourceApp: "wallkit",

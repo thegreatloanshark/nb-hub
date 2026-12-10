@@ -9,6 +9,11 @@ import { defineSchema, defineTable } from "convex/server";
 import { v } from "convex/values";
 import { APP_IDS, ROLES, TEAMS } from "./lib/roles";
 import { WALL_KINDS, WALL_STATUSES, WALL_TASK_KINDS, WALL_TASK_STATUSES } from "./lib/wallkit";
+import { MILESTONE_STAGES } from "./lib/nb360";
+import { createveTables } from "./createve/tables";
+import { referralsTables } from "./referrals/tables";
+import { catalogTables } from "./catalog/tables";
+import { vRole as vCreateveRole } from "./createve/validators";
 
 export const union = <T extends string>(values: readonly T[]) => v.union(...values.map((x) => v.literal(x)));
 
@@ -44,15 +49,18 @@ export default defineSchema({
     // Modules this person can open besides the ones open to everyone (Wall Kit).
     apps: v.array(vAppId),
     // Per-module roles, set when the module is given.
-    createveRole: v.optional(v.string()),
+    createveRole: v.optional(vCreateveRole), // CreateVE and Socials: branding_lead, video, graphics, leadership, internal, brand_admin
     liveRole: v.optional(v.string()),
     away: v.optional(v.boolean()),
     asanaUserId: v.optional(v.string()),
     referralsVhKey: v.optional(v.string()),
+    // NB Catalog: may open the full change log, its PDF and verification.
+    catalogChangeLog: v.optional(v.boolean()),
     clerkUserId: v.optional(v.string()),
   })
     .index("by_email", ["email"])
     .index("by_role", ["role"])
+    .index("by_createveRole", ["createveRole"])
     .index("by_referralsVhKey", ["referralsVhKey"]),
 
   approvals: defineTable({
@@ -152,4 +160,67 @@ export default defineSchema({
     status: v.union(v.literal("ok"), v.literal("failed")),
     error: v.optional(v.string()),
   }),
+  // ---------- NB 360 ----------
+  referralMilestones: defineTable({
+    vhId: v.id("people"),
+    partnerRef: v.string(),
+    partnerName: v.string(),
+    stage: union(MILESTONE_STAGES),
+    payoutStage: v.optional(v.string()),
+    amount: v.optional(v.number()),
+    reachedAt: v.number(),
+    approvalId: v.optional(v.id("approvals")),
+    emailedAt: v.optional(v.number()),
+    emailSendId: v.optional(v.id("emailSends")),
+  })
+    .index("by_vh_stage", ["vhId", "stage"])
+    .index("by_partnerRef", ["partnerRef"])
+    .index("by_reachedAt", ["reachedAt"]),
+
+  catalogUpdates: defineTable({
+    catalogRef: v.string(),
+    change: v.union(v.literal("added"), v.literal("edited"), v.literal("removed")),
+    before: v.optional(v.any()),
+    after: v.optional(v.any()),
+    summary: v.string(),
+    status: v.union(v.literal("pending_brand"), v.literal("approved"), v.literal("rejected"), v.literal("sent")),
+    approvalId: v.optional(v.id("approvals")),
+  }).index("by_status", ["status"]),
+
+  // Email templates and the outbox, shared by every module (sent through Gmail on Workspace).
+  emailTemplates: defineTable({
+    key: v.string(),
+    name: v.string(),
+    subject: v.string(),
+    bodyHtml: v.string(),
+    audience: v.union(v.literal("vh"), v.literal("internal"), v.literal("leadership")),
+    status: v.union(v.literal("draft"), v.literal("approved"), v.literal("retired")),
+    approvalId: v.optional(v.id("approvals")),
+  }).index("by_key", ["key"]),
+
+  emailSends: defineTable({
+    // A templated email (NB 360), or a one-off with its own subject and body (CreateVE notices).
+    templateId: v.optional(v.id("emailTemplates")),
+    subject: v.optional(v.string()),
+    text: v.optional(v.string()),
+    sourceApp: v.optional(vSourceApp),
+    requestId: v.optional(v.id("creativeRequests")),
+    to: v.array(v.string()),
+    fields: v.any(),
+    eventId: v.optional(v.id("events")),
+    status: v.union(v.literal("queued"), v.literal("sent"), v.literal("failed")),
+    gmailMessageId: v.optional(v.string()),
+    sentAt: v.optional(v.number()),
+    error: v.optional(v.string()),
+    attempts: v.optional(v.number()),
+    leaseUntil: v.optional(v.number()),
+  })
+    .index("by_status", ["status"])
+    .index("by_event", ["eventId"])
+    .index("by_template_status", ["templateId", "status"]),
+
+  // ---------- NB CreateVE and NB Socials ----------
+  ...createveTables,
+  ...referralsTables,
+  ...catalogTables,
 });
