@@ -1,0 +1,30 @@
+{
+  "name": "nb-hub",
+  "version": "0.2.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "convex": "convex dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "build:vercel": "if [ -n \"$CONVEX_DEPLOY_KEY\" ]; then convex deploy --cmd 'npm run build'; else npm run build; fi"
+  },
+  "dependencies": {
+    "@clerk/nextjs": "^7.10.8",
+    "convex": "^1.51.1",
+    "next": "^15.5.29",
+    "react": "^19.1.10",
+    "react-dom": "^19.1.10"
+  },
+  "devDependencies": {
+    "@edge-runtime/vm": "^5.0.0",
+    "@types/node": "^22.20.7",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "convex-test": "^0.0.76",
+    "typescript": "^5.9.3",
+    "vitest": "^3.2.7"
+  }
+}
