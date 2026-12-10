@@ -11,6 +11,7 @@ import { APP_IDS, ROLES, TEAMS } from "./lib/roles";
 import { WALL_KINDS, WALL_STATUSES, WALL_TASK_KINDS, WALL_TASK_STATUSES } from "./lib/wallkit";
 import { MILESTONE_STAGES } from "./lib/nb360";
 import { createveTables } from "./createve/tables";
+import { referralsTables } from "./referrals/tables";
 import { vRole as vCreateveRole } from "./createve/validators";
 
 export const union = <T extends string>(values: readonly T[]) => v.union(...values.map((x) => v.literal(x)));
@@ -217,4 +218,5 @@ export default defineSchema({
 
   // ---------- NB CreateVE and NB Socials ----------
   ...createveTables,
+  ...referralsTables,
 });

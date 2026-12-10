@@ -21,7 +21,7 @@ export const MODULES: HubModule[] = [
   { id: "nb360", name: "NB 360", tagline: "VH360, milestones, payouts, feed and emails", href: "/nb360", icon: "nb360" },
   { id: "createve", name: "NB CreateVE", tagline: "Branding's approvals, board, studio and library", href: "/createve", icon: "createve" },
   { id: "socials", name: "NB Socials", tagline: "Branding's LinkedIn, YouTube and Instagram posts", href: "/socials", icon: "socials" },
-  { id: "referrals", name: "NB Referrals", tagline: "Refer a Loan Partner, earn ₹5,000", href: "/referrals", icon: "referrals", soon: true },
+  { id: "referrals", name: "NB Referrals", tagline: "Refer a Loan Partner, earn ₹5,000", href: "/referrals", icon: "referrals" },
   { id: "catalog", name: "NB Catalog", tagline: "Lender codes, payouts and PDF catalogs", href: "/catalog", icon: "catalog", soon: true },
   { id: "live", name: "NB Live", tagline: "Host and join live partner sessions", href: "/live", icon: "live", soon: true },
 ];
