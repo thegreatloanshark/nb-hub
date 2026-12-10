@@ -12,7 +12,7 @@ Stack: Next.js 15, Clerk (sign-in), Convex (data).
 | Module | Path | Status |
 | --- | --- | --- |
 | Bank Wall Kit | `/wallkit` | Built (new) |
-| NB 360 (with VH360) | `/nb360` | Being rebuilt |
+| NB 360 (with VH360) | `/nb360` | Built |
 | NB CreateVE | `/createve` | Being rebuilt |
 | NB Socials (part of CreateVE, own tile) | `/socials` | Being rebuilt |
 | NB Referrals | `/referrals` | Being rebuilt |
@@ -45,6 +45,21 @@ CRM, Collections and BFA.
 - **Team tasks**: the internal team's tasks, details and escalations; escalations alert leadership.
 - **Office screen**: `/wallkit/screen?t=<WALLKIT_SCREEN_TOKEN>` shows the wall full-screen on a TV with no sign-in.
 
+## NB 360
+
+For VHs and the internal team (people with NB 360 ticked).
+
+- **VH360** (`/nb360`): a VH's referral partners, milestones and payouts at a glance, plus the latest Bank Wall updates.
+  The internal team (leadership, Branding, Operations, staff, payout super admin) sees every VH side by side and can open one.
+- **Milestones**: each partner from 100 leads to paid out, with email status. VHs see only their own.
+- **Feed**: every module's events (Bank Wall, Referrals, and later Catalog, CreateVE, Socials, Live). Events kept to one VH
+  show only to that VH and the internal team.
+- **Payout approvals**: paid-out stages wait for the super admin; approving emails the VH.
+- **Email templates** and **Outbox**: Branding writes templates with `{{fields}}`, leadership approves them, and emails only
+  go out from approved templates (held emails are released on approval). The outbox is shared by every module.
+- Referrals sends milestones to `POST https://<deployment>.convex.site/referrals/milestone` with
+  `Authorization: Bearer <REFERRALS_WEBHOOK_SECRET>` (same body as the separate NB 360 app).
+
 ## Set up
 
 1. **Convex**: create a project (e.g. `nb-hub`) and run `npx convex dev` locally. For Vercel, create a production
@@ -58,8 +73,11 @@ CRM, Collections and BFA.
    name; then add everyone else under People and access.
 4. **Office screen** (optional): set `WALLKIT_SCREEN_TOKEN` in Convex to a long random string, and open
    `/wallkit/screen?t=<that string>` on the office TV.
-5. **Analytics** (optional): `NEXT_PUBLIC_GTM_ID`.
-6. **Vercel**: the project's framework preset must be **Next.js** (`vercel.json` sets it).
+5. **NB 360**: set `REFERRALS_WEBHOOK_SECRET` (shared with NB Referrals). For Gmail sending, set `GMAIL_SENDER`,
+   optional `GMAIL_SENDER_NAME`, `GOOGLE_SA_EMAIL` and `GOOGLE_SA_PRIVATE_KEY` (a Workspace service account with
+   domain-wide delegation for `https://www.googleapis.com/auth/gmail.send`). Until then, emails wait in the outbox.
+6. **Analytics** (optional): `NEXT_PUBLIC_GTM_ID`.
+7. **Vercel**: the project's framework preset must be **Next.js** (`vercel.json` sets it).
 
 ## Other NB apps
 

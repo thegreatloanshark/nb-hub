@@ -18,7 +18,7 @@ export type IconName = "wallkit" | "nb360" | "createve" | "socials" | "referrals
 
 export const MODULES: HubModule[] = [
   { id: "wallkit", name: "Bank Wall Kit", tagline: "Banking updates and team wins for everyone", href: "/wallkit", icon: "wallkit", everyone: true },
-  { id: "nb360", name: "NB 360", tagline: "Milestones, payouts, feed and emails", href: "/nb360", icon: "nb360", soon: true },
+  { id: "nb360", name: "NB 360", tagline: "VH360, milestones, payouts, feed and emails", href: "/nb360", icon: "nb360" },
   { id: "createve", name: "NB CreateVE", tagline: "Request posters, decks and videos from Branding", href: "/createve", icon: "createve", soon: true },
   { id: "socials", name: "NB Socials", tagline: "Branding's LinkedIn, YouTube and Instagram posts", href: "/socials", icon: "socials", soon: true },
   { id: "referrals", name: "NB Referrals", tagline: "Refer a Loan Partner, earn ₹5,000", href: "/referrals", icon: "referrals", soon: true },

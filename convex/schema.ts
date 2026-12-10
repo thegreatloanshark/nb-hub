@@ -9,6 +9,7 @@ import { defineSchema, defineTable } from "convex/server";
 import { v } from "convex/values";
 import { APP_IDS, ROLES, TEAMS } from "./lib/roles";
 import { WALL_KINDS, WALL_STATUSES, WALL_TASK_KINDS, WALL_TASK_STATUSES } from "./lib/wallkit";
+import { MILESTONE_STAGES } from "./lib/nb360";
 
 export const union = <T extends string>(values: readonly T[]) => v.union(...values.map((x) => v.literal(x)));
 
@@ -152,4 +153,57 @@ export default defineSchema({
     status: v.union(v.literal("ok"), v.literal("failed")),
     error: v.optional(v.string()),
   }),
+  // ---------- NB 360 ----------
+  referralMilestones: defineTable({
+    vhId: v.id("people"),
+    partnerRef: v.string(),
+    partnerName: v.string(),
+    stage: union(MILESTONE_STAGES),
+    payoutStage: v.optional(v.string()),
+    amount: v.optional(v.number()),
+    reachedAt: v.number(),
+    approvalId: v.optional(v.id("approvals")),
+    emailedAt: v.optional(v.number()),
+    emailSendId: v.optional(v.id("emailSends")),
+  })
+    .index("by_vh_stage", ["vhId", "stage"])
+    .index("by_partnerRef", ["partnerRef"])
+    .index("by_reachedAt", ["reachedAt"]),
+
+  catalogUpdates: defineTable({
+    catalogRef: v.string(),
+    change: v.union(v.literal("added"), v.literal("edited"), v.literal("removed")),
+    before: v.optional(v.any()),
+    after: v.optional(v.any()),
+    summary: v.string(),
+    status: v.union(v.literal("pending_brand"), v.literal("approved"), v.literal("rejected"), v.literal("sent")),
+    approvalId: v.optional(v.id("approvals")),
+  }).index("by_status", ["status"]),
+
+  // Email templates and the outbox, shared by every module (sent through Gmail on Workspace).
+  emailTemplates: defineTable({
+    key: v.string(),
+    name: v.string(),
+    subject: v.string(),
+    bodyHtml: v.string(),
+    audience: v.union(v.literal("vh"), v.literal("internal"), v.literal("leadership")),
+    status: v.union(v.literal("draft"), v.literal("approved"), v.literal("retired")),
+    approvalId: v.optional(v.id("approvals")),
+  }).index("by_key", ["key"]),
+
+  emailSends: defineTable({
+    templateId: v.id("emailTemplates"),
+    to: v.array(v.string()),
+    fields: v.any(),
+    eventId: v.optional(v.id("events")),
+    status: v.union(v.literal("queued"), v.literal("sent"), v.literal("failed")),
+    gmailMessageId: v.optional(v.string()),
+    sentAt: v.optional(v.number()),
+    error: v.optional(v.string()),
+    attempts: v.optional(v.number()),
+    leaseUntil: v.optional(v.number()),
+  })
+    .index("by_status", ["status"])
+    .index("by_event", ["eventId"])
+    .index("by_template_status", ["templateId", "status"]),
 });
