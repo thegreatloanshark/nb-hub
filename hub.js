@@ -41,13 +41,14 @@
     layout();
   }
 
-  // Even grid: fit as many columns as the width allows (tiles at least 260px), then spread the
-  // tiles over the fewest rows as evenly as possible. Short rows are centered by styles.css.
-  var MIN_TILE = 260, GAP = 16;
+  // Even grid, at most 3 tiles per row: 1, 2, 3 in one row; 4 as 2x2; 5 as 3 + 2; 6 as 3x2;
+  // 7 as 3 + 3 + 1; and so on. Narrower screens use fewer columns (tiles at least 260px wide).
+  // Short last rows are centered by styles.css.
+  var MAX_COLS = 3, MIN_TILE = 260, GAP = 16;
   function layout() {
     var n = grid.children.length;
     var width = grid.parentElement.clientWidth;
-    var fit = Math.max(1, Math.floor((width + GAP) / (MIN_TILE + GAP)));
+    var fit = Math.min(MAX_COLS, Math.max(1, Math.floor((width + GAP) / (MIN_TILE + GAP))));
     var cols = Math.min(fit, Math.max(n, 1));
     var rows = Math.ceil(n / cols) || 1;
     cols = Math.ceil(n / rows) || 1;
