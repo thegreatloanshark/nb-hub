@@ -4,7 +4,7 @@ import { internal } from "./_generated/api";
 import { approverIds, notify } from "./lib/events";
 import { canApproveTemplates, canEditTemplates, canSeeAll, seesEmails } from "./lib/nb360";
 import { requireNb360 } from "./lib/nb360Access";
-import { placeholders, render } from "./lib/outbox";
+import { placeholders, render, textToHtml } from "./lib/outbox";
 
 // Email templates (Branding writes, leadership approves) and the outbox. Every module's emails go
 // through here; NB 360 is where people manage them.
@@ -161,8 +161,10 @@ export const outbox = query({
     const names = new Map<string, string>();
     return Promise.all(
       rows.map(async (s) => {
-        if (!names.has(s.templateId)) names.set(s.templateId, (await ctx.db.get(s.templateId))?.name ?? "?");
-        return { ...s, templateName: names.get(s.templateId)! };
+        if (!s.templateId) return { ...s, templateName: s.subject ?? "One-off email" };
+        const tid = s.templateId;
+        if (!names.has(tid)) names.set(tid, (await ctx.db.get(tid))?.name ?? "?");
+        return { ...s, templateName: names.get(tid)! };
       }),
     );
   },
@@ -188,6 +190,11 @@ export const claimForSend = internalMutation({
     const s = await ctx.db.get(sendId);
     if (!s || s.status !== "queued") return null;
     if (s.leaseUntil && s.leaseUntil > Date.now()) return null;
+    if (!s.templateId) {
+      // A one-off email (CreateVE notices): plain text, sent as simple HTML.
+      await ctx.db.patch(sendId, { leaseUntil: Date.now() + 2 * 60_000 });
+      return { to: s.to, subject: s.subject ?? "", html: textToHtml(s.text ?? ""), attempts: s.attempts ?? 0 };
+    }
     const t = await ctx.db.get(s.templateId);
     if (!t || t.status !== "approved") return null;
     await ctx.db.patch(sendId, { leaseUntil: Date.now() + 2 * 60_000 });
@@ -240,8 +247,8 @@ export const flushQueued = internalMutation({
   handler: async (ctx) => {
     const queued = await ctx.db.query("emailSends").withIndex("by_status", (q) => q.eq("status", "queued")).take(50);
     for (const s of queued) {
-      const t = await ctx.db.get(s.templateId);
-      if (t?.status === "approved") await ctx.scheduler.runAfter(0, internal.gmail.send, { sendId: s._id });
+      const t = s.templateId ? await ctx.db.get(s.templateId) : null;
+      if (!s.templateId || t?.status === "approved") await ctx.scheduler.runAfter(0, internal.gmail.send, { sendId: s._id });
     }
   },
 });

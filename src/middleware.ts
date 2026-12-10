@@ -2,8 +2,8 @@ import { clerkMiddleware, createRouteMatcher } from "@clerk/nextjs/server";
 import { NextResponse, type NextFetchEvent, type NextRequest } from "next/server";
 
 // Every page needs sign-in except sign-in, sign-up and the office screen (which uses a token link).
-// Public pages of later modules (partner referral forms, Live join links) are added here.
-const isPublic = createRouteMatcher(["/sign-in(.*)", "/sign-up(.*)", "/wallkit/screen(.*)"]);
+// Public: the Referrals partner link (/r/<id>) and form (/refer). Live join links come later.
+const isPublic = createRouteMatcher(["/sign-in(.*)", "/sign-up(.*)", "/wallkit/screen(.*)", "/r/(.*)", "/refer"]);
 
 const withClerk = clerkMiddleware(
   async (auth, req) => {

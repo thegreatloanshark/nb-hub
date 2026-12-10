@@ -6,10 +6,13 @@
  * Body: { vhKey | vhEmail, partnerRef, partnerName, stage: leads_100|onboarded|business|paid_out,
  *         payoutStage (paid_out only), amount (rupees), reachedAt (ms, optional) }
  * Replies 200 {ok, id, duplicate}; sending the same partner + stage + payoutStage again is safe.
+ *
+ * POST /referrals/sheet-sync  (Google Sheet control plane for referral leads; see README)
  */
 import { httpRouter } from "convex/server";
 import { httpAction } from "./_generated/server";
 import { internal } from "./_generated/api";
+import { asanaCallback } from "./createve/asanaAuth";
 
 const STAGES = new Set(["leads_100", "onboarded", "business", "paid_out"]);
 const json = (status: number, body: unknown) =>
@@ -63,6 +66,58 @@ http.route({
       reachedAt: num("reachedAt"),
     });
     return json(result.ok ? 200 : 422, result);
+  }),
+});
+
+// CreateVE: each person connects their own Asana account (OAuth redirect back here).
+http.route({ path: "/asana/callback", method: "GET", handler: asanaCallback });
+
+// NB Referrals: the Google Sheet control plane (was /api/internal/sheet-sync on the old app).
+// Header x-sync-secret: <SHEET_SYNC_SECRET>. Body {action: pull | snapshot | ack | update | directory_sync, ...}.
+http.route({
+  path: "/referrals/sheet-sync",
+  method: "POST",
+  handler: httpAction(async (ctx, req) => {
+    const secret = process.env.SHEET_SYNC_SECRET;
+    const got = req.headers.get("x-sync-secret") ?? "";
+    if (!secret || secret.length < 32 || !sameSecret(got, secret)) return json(401, { error: "Unauthorized" });
+    let b: Record<string, unknown>;
+    try {
+      b = await req.json();
+    } catch {
+      return json(400, { error: "invalid_json" });
+    }
+    try {
+      switch (b.action) {
+        case "pull":
+          return json(200, { rows: await ctx.runQuery(internal.referrals.sheet.pull, {}) });
+        case "snapshot":
+          return json(200, await ctx.runQuery(internal.referrals.sheet.snapshot, { cursor: typeof b.cursor === "string" ? b.cursor : null }));
+        case "ack":
+          return json(200, await ctx.runMutation(internal.referrals.sheet.ack, { leadId: String(b.leadId ?? ""), version: Number(b.version) }));
+        case "update": {
+          const obj = (x: unknown) => (x && typeof x === "object" && !Array.isArray(x) ? (x as Record<string, never>) : undefined);
+          const str = (x: unknown) => (typeof x === "string" ? x : undefined);
+          const changed = await ctx.runMutation(internal.referrals.sheet.update, {
+            leadId: String(b.leadId ?? ""),
+            leadStatus: str(b.leadStatus),
+            firstFileStatus: str(b.firstFileStatus),
+            firstFileAmount: "firstFileAmount" in b ? b.firstFileAmount : undefined,
+            payout: str(b.referralPayoutGenerated),
+            stageFlags: obj(b.stageFlags),
+            sheetExtra: obj(b.sheetExtra),
+          });
+          return json(200, { ok: true, ...changed });
+        }
+        case "directory_sync":
+          return json(200, { ok: true, statuses: await ctx.runMutation(internal.referrals.sheet.directory, { rows: Array.isArray(b.rows) ? b.rows : [] }) });
+        default:
+          return json(400, { error: "Unknown action" });
+      }
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : String(e);
+      return json(400, { error: msg.replace(/^.*ConvexError: /, "").slice(0, 300) });
+    }
   }),
 });
 
