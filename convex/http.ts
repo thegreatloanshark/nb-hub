@@ -121,4 +121,53 @@ http.route({
   }),
 });
 
+// NB Catalog: the BA team's Google Sheet pushes the catalog (was Apps Script -> Supabase).
+// Header x-sync-secret: <CATALOG_SYNC_SECRET>. Body {action: "upsert", products: [{id, sourceRow, row}]} (500 max
+// per call), then {action: "finish", keepIds: [every id in the sheet], metadata}, and {action: "classes", rows:
+// [{name, category}]} for the Bank Category tab.
+http.route({
+  path: "/catalog/sync",
+  method: "POST",
+  handler: httpAction(async (ctx, req) => {
+    const secret = process.env.CATALOG_SYNC_SECRET;
+    if (!secret || secret.length < 32 || !sameSecret(req.headers.get("x-sync-secret") ?? "", secret)) return json(401, { error: "Unauthorized" });
+    let b: Record<string, unknown>;
+    try {
+      b = await req.json();
+    } catch {
+      return json(400, { error: "invalid_json" });
+    }
+    try {
+      if (b.action === "upsert") {
+        const products = (Array.isArray(b.products) ? b.products : []).map((p: Record<string, unknown>) => ({
+          id: String(p.id ?? ""),
+          sourceRow: typeof p.sourceRow === "number" ? p.sourceRow : undefined,
+          row: p.row && typeof p.row === "object" ? p.row : p,
+        }));
+        if (products.some((p) => !p.id)) return json(400, { error: "Every product needs an id" });
+        return json(200, { ok: true, ...(await ctx.runMutation(internal.catalog.sync.upsert, { products })) });
+      }
+      if (b.action === "finish")
+        return json(200, {
+          ok: true,
+          ...(await ctx.runMutation(internal.catalog.sync.finish, {
+            keepIds: Array.isArray(b.keepIds) ? b.keepIds.map(String) : [],
+            metadata: b.metadata ?? {},
+          })),
+        });
+      if (b.action === "classes")
+        return json(200, {
+          ok: true,
+          ...(await ctx.runMutation(internal.catalog.sync.classes, {
+            rows: (Array.isArray(b.rows) ? b.rows : []).map((r: Record<string, unknown>) => ({ name: String(r.name ?? ""), category: String(r.category ?? "") })),
+          })),
+        });
+      return json(400, { error: "Unknown action" });
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : String(e);
+      return json(400, { error: msg.replace(/^.*(ConvexError|Uncaught Error): /, "").slice(0, 300) });
+    }
+  }),
+});
+
 export default http;

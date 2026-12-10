@@ -16,7 +16,7 @@ Stack: Next.js 15, Clerk (sign-in), Convex (data).
 | NB CreateVE | `/createve` | Built |
 | NB Socials (part of CreateVE, own tile) | `/socials` | Built |
 | NB Referrals (+ public form `/r/<id>`, `/refer`) | `/referrals` | Built |
-| NB Catalog | `/catalog` | Being rebuilt |
+| NB Catalog | `/catalog` | Built |
 | NB Live | `/live` | Being rebuilt |
 
 Add a module: one entry in `src/lib/modules.ts`, its id in `APP_IDS` (`convex/lib/roles.ts`) and its
@@ -102,6 +102,25 @@ Rebuilt from the separate Referrals app (Supabase replaced by Convex tables in `
 - Not carried over: the old signed `?ref=` tokens and compact `/r/` links (only permanent link ids), Clerk
   "last signed in" (Partner Usage uses the last portal open), and the PDF report (use Print / PDF).
 
+## NB Catalog
+
+The catalog's own pages (NoBroker / 3rd Party with Codes and Payouts, PDF downloads, Vehicle Loans, Refer & Earn,
+change log) are served from `public/catalog-app/` and shown inside the hub frame at `/catalog`. What changed:
+
+- **Data**: Convex instead of Supabase (`convex/catalog/`). The pages call `/catalog-app/api/*` (Next routes) that
+  read Convex as the signed-in person. Only people with NB Catalog in the hub get the catalog.
+- **Sign-in**: the hub's sign-in. `public/catalog-app/clerk-signin.js` is a small stand-in for the old Clerk script.
+- **Change log**: append-only `catalogChanges` with a SHA-256 hash chain, written on every sync. Summary since the
+  last download for everyone; the full log, the locked PDF (`src/server/catalog/change-log-pdf.ts`, pdfkit) and
+  report verification for people marked "Opens the full catalog change log" under People and access.
+- **Sync from the BA sheet**: `POST https://<deployment>.convex.site/catalog/sync`, header
+  `x-sync-secret: <CATALOG_SYNC_SECRET>`: `{action:"upsert", products:[{id, sourceRow, row}]}` (500 per call), then
+  `{action:"finish", keepIds:[…all ids], metadata}`; `{action:"classes", rows:[{name, category}]}` for the Bank
+  Category tab. The Apps Script `syncCatalog` needs to call this instead of Supabase.
+- **New banks**: after the first full sync, a bank that appears for the first time goes to the NB 360 feed and
+  raises a CreateVE graphic request (Branding approves it).
+- **Refer & Earn**: the VH profile comes from the referral directory (no OTP demo).
+
 ## Set up
 
 1. **Convex**: create a project (e.g. `nb-hub`) and run `npx convex dev` locally. For Vercel, create a production
@@ -123,8 +142,9 @@ Rebuilt from the separate Referrals app (Supabase replaced by Convex tables in `
    `ASANA_CLIENT_SECRET` (redirect URL `https://<deployment>.convex.site/asana/callback`), and
    `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN` for the Create Engine chat and studio. Each feature stays off until set.
 7. **Referrals**: `SHEET_SYNC_SECRET` (32+ characters) for the Google Sheet. Then import the directory.
-8. **Analytics** (optional): `NEXT_PUBLIC_GTM_ID`.
-9. **Vercel**: the project's framework preset must be **Next.js** (`vercel.json` sets it).
+8. **Catalog**: `CATALOG_SYNC_SECRET` (32+ characters) for the BA sheet sync.
+9. **Analytics** (optional): `NEXT_PUBLIC_GTM_ID`.
+10. **Vercel**: the project's framework preset must be **Next.js** (`vercel.json` sets it).
 
 ## Other NB apps
 

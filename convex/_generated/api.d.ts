@@ -8,6 +8,10 @@
  * @module
  */
 
+import type * as catalog_data from "../catalog/data.js";
+import type * as catalog_lib from "../catalog/lib.js";
+import type * as catalog_sync from "../catalog/sync.js";
+import type * as catalog_tables from "../catalog/tables.js";
 import type * as createve_asana from "../createve/asana.js";
 import type * as createve_asanaAuth from "../createve/asanaAuth.js";
 import type * as createve_chat from "../createve/chat.js";
@@ -70,6 +74,10 @@ import type {
 } from "convex/server";
 
 declare const fullApi: ApiFromModules<{
+  "catalog/data": typeof catalog_data;
+  "catalog/lib": typeof catalog_lib;
+  "catalog/sync": typeof catalog_sync;
+  "catalog/tables": typeof catalog_tables;
   "createve/asana": typeof createve_asana;
   "createve/asanaAuth": typeof createve_asanaAuth;
   "createve/chat": typeof createve_chat;
