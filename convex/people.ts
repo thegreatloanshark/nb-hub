@@ -3,6 +3,7 @@ import { mutation, query } from "./_generated/server";
 import { getPerson, requireAdmin, viewerEmail } from "./lib/access";
 import { APP_IDS, isNobrokerEmail, normalizeEmail, parseEmailList } from "./lib/roles";
 import { vAppId, vRole } from "./schema";
+import { ROLES as CREATEVE_ROLES, type Role as CreateveRole } from "./createve/lib/workflow";
 
 /** Who is signed in, and what the hub should show them. */
 export const me = query({
@@ -102,12 +103,13 @@ export const save = mutation({
       .unique();
     if (same && same._id !== id) throw new ConvexError("Someone with this email is already on the list.");
     if (id === me._id && (!f.admin || !f.active)) throw new ConvexError("You can't remove your own admin access.");
+    const cvRoles: readonly string[] = CREATEVE_ROLES;
     const row = {
       ...f,
       name: f.name.trim(),
       email,
       vertical: f.vertical?.trim() || undefined,
-      createveRole: f.createveRole || undefined,
+      createveRole: f.createveRole && cvRoles.includes(f.createveRole) ? (f.createveRole as CreateveRole) : undefined,
       liveRole: f.liveRole || undefined,
       asanaUserId: f.asanaUserId?.trim() || undefined,
       referralsVhKey: f.referralsVhKey?.trim() || undefined,

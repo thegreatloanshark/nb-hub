@@ -50,3 +50,32 @@ export async function queueEmail(
   if (ready) await ctx.scheduler.runAfter(0, internal.gmail.send, { sendId: id });
   return id;
 }
+
+/** A plain-text email body as simple, safe HTML. */
+export function textToHtml(text: string): string {
+  return `<div style="font-family:Arial,Helvetica,sans-serif;max-width:560px;color:#111;white-space:pre-wrap">${esc(text)}</div>`;
+}
+
+/**
+ * Puts a one-off email (its own subject and text, no template) in the shared outbox and sends it
+ * through Gmail once Gmail is set up. Used for CreateVE's notices.
+ */
+export async function queueTextEmail(
+  ctx: MutationCtx,
+  a: { to: string[]; subject: string; text: string; sourceApp: "createve" | "socials" | "hub"; requestId?: Id<"creativeRequests"> },
+): Promise<Id<"emailSends"> | undefined> {
+  const to = a.to.filter((x) => x.includes("@"));
+  if (to.length === 0) return undefined;
+  const id = await ctx.db.insert("emailSends", {
+    to,
+    subject: a.subject,
+    text: a.text,
+    fields: {},
+    sourceApp: a.sourceApp,
+    requestId: a.requestId,
+    status: "queued",
+    attempts: 0,
+  });
+  await ctx.scheduler.runAfter(0, internal.gmail.send, { sendId: id });
+  return id;
+}

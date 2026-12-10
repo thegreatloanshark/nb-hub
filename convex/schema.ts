@@ -10,6 +10,8 @@ import { v } from "convex/values";
 import { APP_IDS, ROLES, TEAMS } from "./lib/roles";
 import { WALL_KINDS, WALL_STATUSES, WALL_TASK_KINDS, WALL_TASK_STATUSES } from "./lib/wallkit";
 import { MILESTONE_STAGES } from "./lib/nb360";
+import { createveTables } from "./createve/tables";
+import { vRole as vCreateveRole } from "./createve/validators";
 
 export const union = <T extends string>(values: readonly T[]) => v.union(...values.map((x) => v.literal(x)));
 
@@ -45,7 +47,7 @@ export default defineSchema({
     // Modules this person can open besides the ones open to everyone (Wall Kit).
     apps: v.array(vAppId),
     // Per-module roles, set when the module is given.
-    createveRole: v.optional(v.string()),
+    createveRole: v.optional(vCreateveRole), // CreateVE and Socials: branding_lead, video, graphics, leadership, internal, brand_admin
     liveRole: v.optional(v.string()),
     away: v.optional(v.boolean()),
     asanaUserId: v.optional(v.string()),
@@ -54,6 +56,7 @@ export default defineSchema({
   })
     .index("by_email", ["email"])
     .index("by_role", ["role"])
+    .index("by_createveRole", ["createveRole"])
     .index("by_referralsVhKey", ["referralsVhKey"]),
 
   approvals: defineTable({
@@ -192,7 +195,12 @@ export default defineSchema({
   }).index("by_key", ["key"]),
 
   emailSends: defineTable({
-    templateId: v.id("emailTemplates"),
+    // A templated email (NB 360), or a one-off with its own subject and body (CreateVE notices).
+    templateId: v.optional(v.id("emailTemplates")),
+    subject: v.optional(v.string()),
+    text: v.optional(v.string()),
+    sourceApp: v.optional(vSourceApp),
+    requestId: v.optional(v.id("creativeRequests")),
     to: v.array(v.string()),
     fields: v.any(),
     eventId: v.optional(v.id("events")),
@@ -206,4 +214,7 @@ export default defineSchema({
     .index("by_status", ["status"])
     .index("by_event", ["eventId"])
     .index("by_template_status", ["templateId", "status"]),
+
+  // ---------- NB CreateVE and NB Socials ----------
+  ...createveTables,
 });

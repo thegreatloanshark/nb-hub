@@ -12,6 +12,7 @@ export default function Nb360Layout({ children }: { children: ReactNode }) {
   const nav: NavLink[] = [
     { href: "/nb360", label: "VH360", exact: true },
     { href: "/nb360/milestones", label: me?.can.seeAll ? "Referral milestones" : "My milestones" },
+    { href: "/nb360/requests", label: "Creative requests" },
     { href: "/nb360/feed", label: "Feed" },
   ];
   if (me?.can.approvePayouts) nav.push({ href: "/nb360/payouts", label: "Payout approvals", badge: payouts?.length ?? null });

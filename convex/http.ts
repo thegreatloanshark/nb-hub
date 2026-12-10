@@ -10,6 +10,7 @@
 import { httpRouter } from "convex/server";
 import { httpAction } from "./_generated/server";
 import { internal } from "./_generated/api";
+import { asanaCallback } from "./createve/asanaAuth";
 
 const STAGES = new Set(["leads_100", "onboarded", "business", "paid_out"]);
 const json = (status: number, body: unknown) =>
@@ -65,5 +66,8 @@ http.route({
     return json(result.ok ? 200 : 422, result);
   }),
 });
+
+// CreateVE: each person connects their own Asana account (OAuth redirect back here).
+http.route({ path: "/asana/callback", method: "GET", handler: asanaCallback });
 
 export default http;

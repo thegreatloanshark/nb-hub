@@ -13,8 +13,8 @@ Stack: Next.js 15, Clerk (sign-in), Convex (data).
 | --- | --- | --- |
 | Bank Wall Kit | `/wallkit` | Built (new) |
 | NB 360 (with VH360) | `/nb360` | Built |
-| NB CreateVE | `/createve` | Being rebuilt |
-| NB Socials (part of CreateVE, own tile) | `/socials` | Being rebuilt |
+| NB CreateVE | `/createve` | Built |
+| NB Socials (part of CreateVE, own tile) | `/socials` | Built |
 | NB Referrals | `/referrals` | Being rebuilt |
 | NB Catalog | `/catalog` | Being rebuilt |
 | NB Live | `/live` | Being rebuilt |
@@ -60,6 +60,24 @@ For VHs and the internal team (people with NB 360 ticked).
 - Referrals sends milestones to `POST https://<deployment>.convex.site/referrals/milestone` with
   `Authorization: Bearer <REFERRALS_WEBHOOK_SECRET>` (same body as the separate NB 360 app).
 
+## NB CreateVE and NB Socials
+
+CreateVE (pronounced "Creative") is the Brand team's side of creative requests, rebuilt from
+thegreatloanshark/nb-createVE with the same pages and rules: Approvals, Board, My tasks (with the Asana
+tasksheet), request pages, the Create Engine chat (Prompts), the Studio, Templates, the Library and Settings.
+Socials has its own hub tile at `/socials` (the Brand team only). Its styles are scoped under `.cv`.
+
+What changed in the hub:
+- **People**: CreateVE's team list is the hub's people list. A person's CreateVE role (Brand lead, Video,
+  SMM & Graphics, Leadership, Internal, Admin) is set in CreateVE Settings, which also ticks NB CreateVE (and
+  NB Socials for the Brand team). On first run, a hub admin becomes the first Brand lead.
+- **Requesters** raise and follow requests in **NB 360 → Creative requests** (no separate API and no webhook).
+  They hear about each stage in the hub bell and by email.
+- **Bank Wall**: an update marked "Ask Branding for a graphic" raises a poster request (`wallkit_banking`)
+  when it goes live, waiting for the Brand lead like any other.
+- **Notices** go to the hub bell. **Emails** go through the shared outbox and are sent by Gmail once it is set up
+  (CreateVE's emails used to wait unsent).
+
 ## Set up
 
 1. **Convex**: create a project (e.g. `nb-hub`) and run `npx convex dev` locally. For Vercel, create a production
@@ -76,8 +94,12 @@ For VHs and the internal team (people with NB 360 ticked).
 5. **NB 360**: set `REFERRALS_WEBHOOK_SECRET` (shared with NB Referrals). For Gmail sending, set `GMAIL_SENDER`,
    optional `GMAIL_SENDER_NAME`, `GOOGLE_SA_EMAIL` and `GOOGLE_SA_PRIVATE_KEY` (a Workspace service account with
    domain-wide delegation for `https://www.googleapis.com/auth/gmail.send`). Until then, emails wait in the outbox.
-6. **Analytics** (optional): `NEXT_PUBLIC_GTM_ID`.
-7. **Vercel**: the project's framework preset must be **Next.js** (`vercel.json` sets it).
+6. **CreateVE**: `HUB_APP_URL` (the hub's address, for links in emails and the Asana return), and as in CreateVE:
+   `ASANA_ACCESS_TOKEN`, `ASANA_PROJECT_GID`, `ASANA_WORKSPACE_GID`, `ASANA_SECTION_GID`, `ASANA_CLIENT_ID`,
+   `ASANA_CLIENT_SECRET` (redirect URL `https://<deployment>.convex.site/asana/callback`), and
+   `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN` for the Create Engine chat and studio. Each feature stays off until set.
+7. **Analytics** (optional): `NEXT_PUBLIC_GTM_ID`.
+8. **Vercel**: the project's framework preset must be **Next.js** (`vercel.json` sets it).
 
 ## Other NB apps
 
