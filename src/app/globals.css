@@ -236,3 +236,6 @@ a.hub-tile:hover, a.hub-tile:focus-visible { border-color: var(--red); box-shado
 .preview-subject { padding: 10px 12px; font-weight: 700; border-bottom: 1px solid var(--line); background: #fcfcfd; }
 .preview iframe { width: 100%; height: 360px; border: 0; background: #fff; }
 @media (max-width: 720px) { .steps { grid-template-columns: repeat(2, 1fr); } }
+
+/* NB Catalog: the catalog site inside the hub frame */
+.catalog-frame { display: block; width: 100%; height: calc(100vh - 110px); border: 0; background: #fff; }

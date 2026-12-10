@@ -87,6 +87,7 @@ const personFields = {
   liveRole: v.optional(v.string()),
   asanaUserId: v.optional(v.string()),
   referralsVhKey: v.optional(v.string()),
+  catalogChangeLog: v.optional(v.boolean()),
 };
 
 /** Adds a person, or updates the one with this email. */

@@ -12,6 +12,7 @@ import { WALL_KINDS, WALL_STATUSES, WALL_TASK_KINDS, WALL_TASK_STATUSES } from "
 import { MILESTONE_STAGES } from "./lib/nb360";
 import { createveTables } from "./createve/tables";
 import { referralsTables } from "./referrals/tables";
+import { catalogTables } from "./catalog/tables";
 import { vRole as vCreateveRole } from "./createve/validators";
 
 export const union = <T extends string>(values: readonly T[]) => v.union(...values.map((x) => v.literal(x)));
@@ -53,6 +54,8 @@ export default defineSchema({
     away: v.optional(v.boolean()),
     asanaUserId: v.optional(v.string()),
     referralsVhKey: v.optional(v.string()),
+    // NB Catalog: may open the full change log, its PDF and verification.
+    catalogChangeLog: v.optional(v.boolean()),
     clerkUserId: v.optional(v.string()),
   })
     .index("by_email", ["email"])
@@ -219,4 +222,5 @@ export default defineSchema({
   // ---------- NB CreateVE and NB Socials ----------
   ...createveTables,
   ...referralsTables,
+  ...catalogTables,
 });
