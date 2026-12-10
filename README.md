@@ -1,59 +1,79 @@
 # NB Hub
 
-The NoBroker Loans launcher: one home page with a tile for every NB app, plus a shared top bar (the NB bar) that any app can show. Each app keeps its own repository and Vercel deployment. Nothing is merged.
+One app for the NoBroker Loans team. The home screen is the hub's tile grid, and every NB app is a
+module inside it, with one sign-in, one top bar, one notification bell and one shared Convex backend.
+The original apps (Referrals, NB 360, CreateVE, Catalog, NB Live) keep running on their own until
+each is migrated.
 
-Plain HTML, CSS and JavaScript. No build step.
+Stack: Next.js 15, Clerk (sign-in), Convex (data).
 
-## Files
+## Modules
 
-- `index.html`, `hub.js`, `styles.css`: the launcher page with search.
-- `apps.json`: **the list of apps.** The launcher and every NB bar read it.
-- `icons.js`: tile icons.
-- `nb-bar.js`: the shared top bar and app switcher.
-- `config.js`, `analytics.js`: optional Google Tag Manager for the hub.
-- `assets/`: NB Loans logo and favicons.
-- `vercel.json`: lets other NB apps load `apps.json`, `nb-bar.js`, `icons.js` and the logo.
+| Module | Path | Status |
+| --- | --- | --- |
+| Bank Wall Kit | `/wallkit` | Built (new) |
+| NB 360 (with VH360) | `/nb360` | Being rebuilt |
+| NB CreateVE | `/createve` | Being rebuilt |
+| NB Socials (part of CreateVE, own tile) | `/socials` | Being rebuilt |
+| NB Referrals | `/referrals` | Being rebuilt |
+| NB Catalog | `/catalog` | Being rebuilt |
+| NB Live | `/live` | Being rebuilt |
 
-## Add a new app
+Add a module: one entry in `src/lib/modules.ts`, its id in `APP_IDS` (`convex/lib/roles.ts`) and its
+pages under `src/app/<id>`. Tiles always form an even, centered grid of at most 3 per row
+(1, 2, 3 in a row; 4 as 2x2; 5 as 3 + 2; 6 as 3x2; 7 as 3 + 3 + 1).
 
-Add one entry to `apps.json` and deploy:
+## Who sees what
 
-```json
-{
-  "id": "newapp",
-  "name": "NB New App",
-  "tagline": "One short line for the tile",
-  "url": "https://newapp.vercel.app",
-  "icon": "app"
-}
+- Anyone signed in with a `@nobroker.in` email sees the hub and the Bank Wall.
+- Other modules open for people on the hub's people list who have that app ticked
+  (**People and access**, `/admin/people`, hub admins only). Admins open everything.
+- **Leadership approver** (Suraj, Adityaman): approves Wall Kit updates and, later, brand rules and email templates.
+- **Approves referral payouts**: the NB 360 super admin.
+
+## Bank Wall Kit
+
+Banking notifications and updates everyone can see (rate changes, offers, policy and process changes,
+new banks, announcements), plus team wins (rankings, milestones, achievements) from Banking Alliance,
+CRM, Collections and BFA.
+
+- **Post an update** (anyone on the people list): each waits for a leadership approver unless an approver posted it.
+  Urgent updates can be pinned; an end date takes an update off the wall by itself.
+- **Approvals**: approve and post, ask for changes (with a note), or reject. The author is notified in the bell.
+- **Ask Branding for a graphic**: when the update goes live, a `wallkit.graphic_wanted` event is written for CreateVE.
+- Every live update is written to the shared `events` feed, which NB 360 reads.
+- **Team tasks**: the internal team's tasks, details and escalations; escalations alert leadership.
+- **Office screen**: `/wallkit/screen?t=<WALLKIT_SCREEN_TOKEN>` shows the wall full-screen on a TV with no sign-in.
+
+## Set up
+
+1. **Convex**: create a project (e.g. `nb-hub`) and run `npx convex dev` locally. For Vercel, create a production
+   deploy key and set it as `CONVEX_DEPLOY_KEY`; the build (`npm run build:vercel`) deploys Convex and sets
+   `NEXT_PUBLIC_CONVEX_URL`.
+2. **Clerk**: create one application for the hub (Google sign-in; restrict to the NoBroker domain if you can).
+   Add a JWT template named `convex` (Clerk's Convex preset). In Convex, set
+   `CLERK_JWT_ISSUER_DOMAIN` to the template's issuer. In Vercel, set `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`
+   and `CLERK_SECRET_KEY`.
+3. **First admin**: in Convex set `HUB_ADMIN_EMAILS` (comma-separated). Sign in with that email and confirm your
+   name; then add everyone else under People and access.
+4. **Office screen** (optional): set `WALLKIT_SCREEN_TOKEN` in Convex to a long random string, and open
+   `/wallkit/screen?t=<that string>` on the office TV.
+5. **Analytics** (optional): `NEXT_PUBLIC_GTM_ID`.
+6. **Vercel**: the project's framework preset must be **Next.js** (`vercel.json` sets it).
+
+## Other NB apps
+
+`public/apps.json`, `public/nb-bar.js` and `public/icons.js` are still served at the same addresses, so the
+separate apps that show the NB bar keep working until they are migrated.
+
+## Local checks
+
+```bash
+npm ci
+npm test          # unit tests and Convex function tests (convex-test)
+npm run typecheck
+npm run build
 ```
 
-`id` is a short name with no spaces. `icon` is a key in `icons.js` (`app` is the default grid icon). Add `"hidden": true` to keep an app in the list but off the page. The new tile shows on the hub, and the app appears in every NB bar within about five minutes (the cache time in `vercel.json`).
-
-## Tile layout
-
-The tiles always form an even grid centered on the page, at every screen size and for any number of apps. On desktop there are at most 3 tiles per row: 1, 2 or 3 tiles sit in one row, 4 show as 2x2, 5 as 3 + 2, 6 as 3x2, 7 as 3 + 3 + 1, and so on. Any short last row is centered. Tablets drop to 2 per row and phones to 1. No changes are needed when you add an app.
-
-## Show the NB bar in an app
-
-Add one line to the app's pages, just after `<body>`:
-
-```html
-<script src="https://nbloans-hub.vercel.app/nb-bar.js" data-current="catalog" defer></script>
-```
-
-Set `data-current` to that app's `id` in `apps.json`. The bar sits at the top of the page, styled on its own, and if the hub can't be reached the bar is skipped without affecting the app.
-
-## Deploy on Vercel
-
-1. In Vercel, **Add New → Project**, import `thegreatloanshark/nb-hub`.
-2. Framework preset **Other**, no build command, output directory left as the root.
-3. Name the project `nbloans-hub` so it gets `nbloans-hub.vercel.app`. If you choose another name, update the address in the NB bar line above.
-
-## Analytics
-
-The hub pushes `hub_app_open` (tile clicks) and `nbbar_app_open` (switcher clicks) to the dataLayer, with the app id and URL only. To load Tag Manager on the hub, put a container ID in `config.js`. To follow visitors from the hub into each app in GA4, add the app addresses under GA4 **Admin → Data streams → Configure tag settings → Configure your domains**.
-
-## Later: your own domain
-
-With a custom domain, point the hub at the root (for example `apps.<domain>`) and each app at a subdomain, update the `url` values in `apps.json` and the NB bar address, and one Clerk sign-in can then cover every app.
+`node scripts/convex-api.mjs` refreshes `convex/_generated/api.d.ts` without a Convex login (for type checks);
+`npx convex dev` regenerates it properly.
