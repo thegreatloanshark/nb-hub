@@ -32,7 +32,7 @@ Add one entry to `apps.json` and deploy:
 
 ## Tile layout
 
-The tiles always form an even grid centered on the page, at every screen size and for any number of apps. `hub.js` picks the most balanced column count (for example 4 tiles show as 2 + 2 rather than 3 + 1 when only 3 fit), and any row that is still short is centered. No changes are needed when you add an app.
+The tiles always form an even grid centered on the page, at every screen size and for any number of apps. On desktop there are at most 3 tiles per row: 1, 2 or 3 tiles sit in one row, 4 show as 2x2, 5 as 3 + 2, 6 as 3x2, 7 as 3 + 3 + 1, and so on. Any short last row is centered. Tablets drop to 2 per row and phones to 1. No changes are needed when you add an app.
 
 ## Show the NB bar in an app
 
