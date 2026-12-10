@@ -28,10 +28,16 @@ body {
 }
 .search input:focus { outline: 2px solid var(--red); outline-offset: 1px; border-color: transparent; }
 
+/* Tiles sit in even, centered rows at every width. hub.js sets --cols to the most balanced
+   column count for the number of tiles (4 tiles: 2 + 2, not 3 + 1), and any row that is
+   still short is centered on the page. */
 .grid {
-  display: grid; gap: 16px; padding-bottom: 40px;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  --cols: 1; --gap: 16px;
+  display: flex; flex-wrap: wrap; justify-content: center; gap: var(--gap);
+  max-width: calc(var(--cols) * 340px + (var(--cols) - 1) * var(--gap));
+  margin: 0 auto; padding-bottom: 40px;
 }
+.grid > .tile { flex: 0 0 calc((100% - (var(--cols) - 1) * var(--gap)) / var(--cols)); min-width: 0; }
 .tile {
   display: flex; flex-direction: column; gap: 14px;
   padding: 20px; background: var(--card); border: 1px solid var(--line); border-radius: 14px;
