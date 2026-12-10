@@ -30,6 +30,10 @@ Add one entry to `apps.json` and deploy:
 
 `id` is a short name with no spaces. `icon` is a key in `icons.js` (`app` is the default grid icon). Add `"hidden": true` to keep an app in the list but off the page. The new tile shows on the hub, and the app appears in every NB bar within about five minutes (the cache time in `vercel.json`).
 
+## Tile layout
+
+The tiles always form an even grid centered on the page, at every screen size and for any number of apps. `hub.js` picks the most balanced column count (for example 4 tiles show as 2 + 2 rather than 3 + 1 when only 3 fit), and any row that is still short is centered. No changes are needed when you add an app.
+
 ## Show the NB bar in an app
 
 Add one line to the app's pages, just after `<body>`:

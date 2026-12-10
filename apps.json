@@ -20,6 +20,13 @@
       "tagline": "Refer a Loan Partner, earn ₹5,000",
       "url": "https://nbloans-referrals.vercel.app",
       "icon": "referrals"
+    },
+    {
+      "id": "createve",
+      "name": "NB CreateVE",
+      "tagline": "Request posters, decks and videos from Branding",
+      "url": "https://nbloans-createve.vercel.app",
+      "icon": "createve"
     }
   ]
 }

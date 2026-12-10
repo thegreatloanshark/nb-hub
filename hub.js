@@ -38,7 +38,22 @@
     });
     grid.replaceChildren.apply(grid, shown.map(tile));
     empty.hidden = shown.length > 0;
+    layout();
   }
+
+  // Even grid: fit as many columns as the width allows (tiles at least 260px), then spread the
+  // tiles over the fewest rows as evenly as possible. Short rows are centered by styles.css.
+  var MIN_TILE = 260, GAP = 16;
+  function layout() {
+    var n = grid.children.length;
+    var width = grid.parentElement.clientWidth;
+    var fit = Math.max(1, Math.floor((width + GAP) / (MIN_TILE + GAP)));
+    var cols = Math.min(fit, Math.max(n, 1));
+    var rows = Math.ceil(n / cols) || 1;
+    cols = Math.ceil(n / rows) || 1;
+    grid.style.setProperty('--cols', cols);
+  }
+  window.addEventListener('resize', layout);
 
   q.addEventListener('input', render);
 
