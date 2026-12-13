@@ -19,6 +19,7 @@ type Draft = {
   admin: boolean;
   isApprover: boolean;
   superAdmin: boolean;
+  catalogChangeLog: boolean;
   apps: AppId[];
   createveRole: string;
   liveRole: string;
@@ -35,6 +36,7 @@ const EMPTY: Draft = {
   admin: false,
   isApprover: false,
   superAdmin: false,
+  catalogChangeLog: false,
   apps: [],
   createveRole: "",
   liveRole: "",
@@ -72,6 +74,7 @@ function People() {
       admin: Boolean(p.admin),
       isApprover: p.isApprover,
       superAdmin: Boolean(p.superAdmin),
+      catalogChangeLog: Boolean(p.catalogChangeLog),
       apps: p.apps,
       createveRole: p.createveRole ?? "",
       liveRole: p.liveRole ?? "",
@@ -161,6 +164,10 @@ function People() {
             <label className="check">
               <input type="checkbox" checked={draft.superAdmin} onChange={(e) => setDraft({ ...draft, superAdmin: e.target.checked })} />
               Approves referral payouts
+            </label>
+            <label className="check">
+              <input type="checkbox" checked={draft.catalogChangeLog} onChange={(e) => setDraft({ ...draft, catalogChangeLog: e.target.checked })} />
+              Opens the full catalog change log
             </label>
             <label className="check">
               <input type="checkbox" checked={draft.admin} onChange={(e) => setDraft({ ...draft, admin: e.target.checked })} />
