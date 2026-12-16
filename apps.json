@@ -25,7 +25,7 @@
       "id": "createve",
       "name": "NB CreateVE",
       "tagline": "Request posters, decks and videos from Branding",
-      "url": "https://nbloans-createve.vercel.app",
+      "url": "https://createve.nbloans.workers.dev",
       "icon": "createve"
     }
   ]
